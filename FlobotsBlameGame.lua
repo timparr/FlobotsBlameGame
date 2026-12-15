@@ -94,7 +94,32 @@ function this.TriggerBlameKey()
     this.AnnounceBlame("That happened")
 end
 
+local function InitializeDiagnostics()
+    local diagnostics = FlobotsBlameGame_Diagnostics
+    if diagnostics == nil then
+        diagnostics = {}
+        FlobotsBlameGame_Diagnostics = diagnostics
+    elseif type(diagnostics) ~= "table" then
+        error("FlobotsBlameGame_Diagnostics must be a table")
+    end
+
+    local releaseSuite = diagnostics.releaseSuite
+    if releaseSuite == nil then
+        releaseSuite = {}
+        diagnostics.releaseSuite = releaseSuite
+    elseif type(releaseSuite) ~= "table" then
+        error("FlobotsBlameGame_Diagnostics.releaseSuite must be a table")
+    end
+
+    if releaseSuite.testReports ~= nil and type(releaseSuite.testReports) ~= "string" then
+        d("FlobotsBlameGame diagnostics releaseSuite.testReports is malformed; the next suite run will replace it.")
+    end
+
+    this.Diagnostics = diagnostics
+end
+
 local function Initialize()
+    InitializeDiagnostics()
 	this.accountWide = ZO_SavedVars:NewAccountWide(this.SettingsName,this.SettingsVersion,"Account",this.defaultsAccount)
 	this.character = ZO_SavedVars:NewCharacterNameSettings(this.SettingsName,this.SettingsVersion,"Character",this.defaultsCharacter)
 	
@@ -132,70 +157,22 @@ end
 ----------------------------------
 --	Debug
 ----------------------------------
-local function listGroupMembers()
-    this.Utils.UserMessage("Checking group members...", "Debug Active")
+function this.RunReleaseUnitTests()
+    local releaseSuite = this.Diagnostics.releaseSuite
+    local version = this.Version
+    releaseSuite.testReports = GetTimeStamp() .. " | " .. version .. " | IN PROGRESS"
 
-    local groupSize = GetGroupSize()
-    local members = {}
-
-    if groupSize > 0 then
-        for i = 1, groupSize do
-            local unitTag = GetGroupUnitTagByIndex(i)
-            if DoesUnitExist(unitTag) then
-                local rawName = GetUnitName(unitTag)
-                local cleanName = zo_strformat(SI_UNIT_NAME, rawName)
-                table.insert(members, cleanName)
-            end
-        end
+    local passed, total = this.UnitTests.ReleaseSuite()
+    if type(passed) ~= "number" or type(total) ~= "number"
+        or passed % 1 ~= 0 or total % 1 ~= 0
+        or passed < 0 or total <= 0 or passed > total then
+        error("FlobotsBlameGame release suite returned invalid test counts")
     end
 
-    if #members > 0 then
-        local memberListStr = table.concat(members, ", ")
-        this.Utils.UserMessage("Group Members: " .. memberListStr, "")
-    else
-        this.Utils.UserMessage("Group Members: None", "No members in group")
-    end
-end
-
-local function listGroupMembers()
-    this.Utils.UserMessage("Checking group members...", "Debug Active")
-
-    local isGrouped = IsUnitGrouped("player")
-    local groupSize = GetGroupSize()
-    local members = {}
-
-    -- Diagnostic output directly to chat
-    d(string.format("[FB Debug] IsGrouped: %s | GroupSize: %d", tostring(isGrouped), groupSize))
-
-    if groupSize > 0 then
-        for i = 1, groupSize do
-            local unitTag = GetGroupUnitTagByIndex(i)
-            local exists = DoesUnitExist(unitTag)
-            local rawName = GetUnitName(unitTag)
-            
-            d(string.format("[FB Debug] Index %d -> Tag: %s | Exists: %s | RawName: '%s'", 
-                i, tostring(unitTag), tostring(exists), tostring(rawName)))
-
-            -- Check if we have a valid character name (works even out of render range)
-            if rawName and rawName ~= "" then
-                local cleanName = zo_strformat(SI_UNIT_NAME, rawName)
-                table.insert(members, cleanName)
-            end
-        end
-    end
-
-    if #members > 0 then
-        local memberListStr = table.concat(members, ", ")
-        this.Utils.UserMessage("Group Members: " .. memberListStr, "")
-    else
-        this.Utils.UserMessage("Group Members: None", "No members in group")
-    end
+    releaseSuite.testReports = GetTimeStamp() .. " | " .. version .. " | " .. passed .. "/" .. total .. " tests passed"
+    d("FlobotsBlameGame release suite: " .. passed .. "/" .. total .. " tests passed")
 end
 
 function this.Debug()
-	--this.AnnounceBlame("I died")
-    --CHAT_SYSTEM:StartTextEntry("/s Testing group chat routing!")	
-    -- Call the death callback directly, passing 'player' as the unitTag and true for isDead
-    --OnUnitDied(EVENT_UNIT_DEATH_STATE_CHANGED, "player", true)
-	listGroupMembers()
+    this.RunReleaseUnitTests()
 end

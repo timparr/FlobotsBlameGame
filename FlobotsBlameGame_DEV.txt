@@ -8,7 +8,7 @@
 ## Description: Never be in any doubt as to who was to blame again!
 ## Author: @tim-p
 ## Version: 2026-09-26
-## SavedVariables: FlobotsBlameGame_SavedVariables_dev
+## SavedVariables: FlobotsBlameGame_SavedVariables_dev FlobotsBlameGame_Diagnostics
 ## APIVersion: 101050 101051
 
 Bindings.xml
@@ -16,3 +16,4 @@ FlobotsBlameGame_Init.lua
 FlobotsBlameGame.lua
 FlobotsBlameGame_Variables.lua
 FlobotsBlameGame_Utils.lua
+FlobotsBlameGame_UnitTests.lua
