@@ -7,7 +7,8 @@
 ## Title: Flobot's Blame Game [DEV]
 ## Description: Never be in any doubt as to who was to blame again!
 ## Author: @tim-p
-## Version: 2026-09-26
+## Version: 1.0.0
+## AddOnVersion: 10000
 ## SavedVariables: FlobotsBlameGame_SavedVariables_dev FlobotsBlameGame_Diagnostics
 ## APIVersion: 101050 101051
 
