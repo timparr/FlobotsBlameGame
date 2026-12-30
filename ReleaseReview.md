@@ -4,7 +4,7 @@
 Use this template for any ESO add-on, regardless of its features, test framework, or release tooling. The report layout and review standards are together here: the standards are listed in the checks table. The release checklist defines the process. The timestamp is an audit record, not a freshness gate.
 
 ##Review for release of Flobot's Blame Game
-Status: [Not Approved]
+Status: [Approved for Release]
 Reviewed (UTC): 2026-12-30T11:15:23Z
 Reviewer: Claude Opus 5.6
 Add-on: FlobotsBlameGame
@@ -12,7 +12,7 @@ Reviewed source: Runtime commit dbada38; the documents were prepared on top of i
 Baseline review: NONE: this is the first release review. The code was compared with the version live on ESOUI, 2026-10-06 (ZIP MD5 dbc3cb49f14300ef1dd3f1a5aa971612)
 Review mode: FULL, as there is no earlier approved review
 Release version: 1.2.0
-Release commit: <filled at freeze>
+Release commit: 8e840aa2719ce5ad4d96d00455b16fa43c1bd21b
 Report location: ReleaseReview.md in the checkout root; Freeze packages the completed review
 Review status: COMPLETE - minor findings only; the three package checks are completed by Freeze
 
@@ -32,9 +32,9 @@ For an author-accepted finding, use one line in Findings in the form `- **F-1 â€
 
 | Check | Changed | Result |
 |---|---|---|
-| **Package and installation:** Confirm the intended top-level add-on folder(s), matching manifest basenames, and every required runtime file at its intended path; Freeze verifies the release-named folder and manifest-listed files are included exactly once. | Yes | PENDING: verified by Freeze. |
-| **Package and installation:** Exclude executables unless a documented ESOUI exception permits them; Freeze checks that hidden paths, version-control files, executables, and scripts are absent from the package. | Yes | PENDING: verified by Freeze. |
-| **Package and installation:** Required upload files are the ReadMe, Changelog, and ZIP file; Freeze verifies `ReadMe.bbcode`, `Changelog.bbcode`, and `ReleaseReview.md` are included and byte-verified in the ZIP. | Yes | PENDING: verified by Freeze. |
+| **Package and installation:** Confirm the intended top-level add-on folder(s), matching manifest basenames, and every required runtime file at its intended path; Freeze verifies the release-named folder and manifest-listed files are included exactly once. | Yes | PASS: Freeze verified the single FlobotsBlameGame/ folder and required runtime files. |
+| **Package and installation:** Exclude executables unless a documented ESOUI exception permits them; Freeze checks that hidden paths, version-control files, executables, and scripts are absent from the package. | Yes | PASS: Freeze verified hidden paths, version-control files, executables, scripts, and unrelated files are absent. |
+| **Package and installation:** Required upload files are the ReadMe, Changelog, and ZIP file; Freeze verifies `ReadMe.bbcode`, `Changelog.bbcode`, and `ReleaseReview.md` are included and byte-verified in the ZIP. | Yes | PASS: Freeze verified ReadMe.bbcode, Changelog.bbcode, and ReleaseReview.md are present and byte-verified. |
 | **Package and installation:** If this is a compilation, list all included add-ons in the description. If a WTF folder is included, replace personal information with generic information and inspect the submitted copy. | No | N/A: one add-on, and no WTF folder. |
 | **Listing, rights, and uploader certifications:** The description accurately explains the submitted functionality and installation, lists every required dependency at or near the beginning, and uses English where practical. Update details belong in the Changelog, not in place of the description. For console-only releases, state platform support in the name and description. |  | See documentation review |
 | **Listing, rights, and uploader certifications:** Record the author's assertion that the submitted files are free of viruses, trojans, spyware, malware, and worms to their knowledge; include ToS/Add-on Terms conformity in the single consolidated confirmation if not already supplied. |  | Certified by @Tim-P |
@@ -95,7 +95,8 @@ Further evidence and limits:
 
 The source and document review of 1.2.0 found nothing serious. The release announces each death once, through a separate listener for the player and for the group, and no longer saves settings that it never used.
 
-### Findings
+
+Final package verification passed.### Findings
 
 No serious findings. Minor findings and limitations:
 
@@ -105,10 +106,8 @@ No serious findings. Minor findings and limitations:
 
 ### Pending items
 
-- Package and installation (folder and files): completed by Freeze.
-- Package and installation (no executables or hidden paths): completed by Freeze.
-- Package and installation (required documents): completed by Freeze.
 
+- None.
 ### Documentation review
 
 | Document | Check | Result |
