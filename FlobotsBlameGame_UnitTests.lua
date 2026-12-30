@@ -51,6 +51,20 @@ local testCases = {
         end,
     },
     {
+        name = "only one of the player's unit tags counts for a death, and every other group member's does",
+        run = function()
+            local playerTags = this.IsAnnouncedUnit("player") and 1 or 0
+            for i = 1, GetGroupSize() do
+                local unitTag = GetGroupUnitTagByIndex(i)
+                local isPlayer = AreUnitsEqual(unitTag, "player")
+                local isAnnounced = this.IsAnnouncedUnit(unitTag)
+                if isPlayer and isAnnounced then playerTags = playerTags + 1 end
+                if not isPlayer and not isAnnounced then return false end
+            end
+            return playerTags == 1
+        end,
+    },
+    {
         name = "time formatting covers seconds, minutes and both",
         run = function()
             local format = this.Utils.FormatTime
