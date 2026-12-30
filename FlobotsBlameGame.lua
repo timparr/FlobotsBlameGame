@@ -1,18 +1,5 @@
 FlobotsBlameGame = FlobotsBlameGame or {}
 local this = FlobotsBlameGame
-----------------------------------
---			Defaults			--
-----------------------------------
-this.defaultsAccount = {		
-	debugEnabled = false, 
-}
-
-this.defaultsCharacter = {
-	someProperty = true,
-}
-
-FlobotsBlameGame = FlobotsBlameGame or {}
-local this = FlobotsBlameGame
 
 ----------------------------------
 --       Blame Generation       --
@@ -72,10 +59,19 @@ function this.AnnounceBlame(eventText)
     this.Utils.UserError(chatMsg, alertMsg)
 end
 
+-- Whether a death reported for this unit tag gets a message of its own.
+-- In a group the local player has two tags, "player" and a group tag, and the game may report the same
+-- death for both. Only "player" counts, as it also exists outside a group. The "group" prefix also
+-- matches the companions of group members, which are not blamed.
+function this.IsAnnouncedUnit(unitTag)
+    if unitTag == "player" then return true end
+    return not IsGroupCompanionUnitTag(unitTag) and not AreUnitsEqual(unitTag, "player")
+end
+
 -- Death event callback
 local function OnUnitDied(eventCode, unitTag, isDead)
     -- isDead is true on death, false on respawn/revive
-    if not isDead then return end
+    if not isDead or not this.IsAnnouncedUnit(unitTag) then return end
 	--d("OnUnitDied unitTag " .. unitTag)
     -- Get character name formatted without gender tags (^Mx)
     local rawName = GetUnitName(unitTag)
@@ -120,9 +116,7 @@ end
 
 local function Initialize()
     InitializeDiagnostics()
-	this.accountWide = ZO_SavedVars:NewAccountWide(this.SettingsName,this.SettingsVersion,"Account",this.defaultsAccount)
-	this.character = ZO_SavedVars:NewCharacterNameSettings(this.SettingsName,this.SettingsVersion,"Character",this.defaultsCharacter)
-	
+
 	--CreateSettingsPanel()
     ZO_CreateStringId("SI_BINDING_NAME_FlobotsBlameGame_Debug_Key", "Debug Key")
 	ZO_CreateStringId("SI_BINDING_NAME_FlobotsBlameGame_Blame_Key", "Blame")
@@ -131,14 +125,12 @@ local function Initialize()
 	--e.g. GetState()
 	
 	--any event registrations
-	-- 1. Register the listener ONCE under the key "FlobotsBlameGameDeath"
-	EVENT_MANAGER:RegisterForEvent(this.Name .. "Death", EVENT_UNIT_DEATH_STATE_CHANGED, OnUnitDied)
+	-- One registration each for the player and the group, as a registration can't match either of two tag filters
+	EVENT_MANAGER:RegisterForEvent(this.Name .. "PlayerDeath", EVENT_UNIT_DEATH_STATE_CHANGED, OnUnitDied)
+	EVENT_MANAGER:AddFilterForEvent(this.Name .. "PlayerDeath", EVENT_UNIT_DEATH_STATE_CHANGED, REGISTER_FILTER_UNIT_TAG, "player")
 
-	-- 2. Add Criteria A to "FlobotsBlameGameDeath" (matches tags starting with "group")
-	EVENT_MANAGER:AddFilterForEvent(this.Name .. "Death", EVENT_UNIT_DEATH_STATE_CHANGED, REGISTER_FILTER_UNIT_TAG_PREFIX, "group")
-
-	-- 3. Add Criteria B to "FlobotsBlameGameDeath" (matches tag exactly equal to "player")
-	EVENT_MANAGER:AddFilterForEvent(this.Name .. "Death", EVENT_UNIT_DEATH_STATE_CHANGED, REGISTER_FILTER_UNIT_TAG, "player")
+	EVENT_MANAGER:RegisterForEvent(this.Name .. "GroupDeath", EVENT_UNIT_DEATH_STATE_CHANGED, OnUnitDied)
+	EVENT_MANAGER:AddFilterForEvent(this.Name .. "GroupDeath", EVENT_UNIT_DEATH_STATE_CHANGED, REGISTER_FILTER_UNIT_TAG_PREFIX, "group")
 end
 
 local function OnAddOnLoaded(event, addonName)
