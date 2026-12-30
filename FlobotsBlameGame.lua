@@ -62,7 +62,7 @@ end
 -- Whether a death reported for this unit tag gets a message of its own.
 -- In a group the local player has two tags, "player" and a group tag, and the game may report the same
 -- death for both. Only "player" counts, as it also exists outside a group. The "group" prefix also
--- matches the companions of group members, which are not blamed.
+-- matches the companions of group members, whose deaths get no message.
 function this.IsAnnouncedUnit(unitTag)
     if unitTag == "player" then return true end
     return not IsGroupCompanionUnitTag(unitTag) and not AreUnitsEqual(unitTag, "player")

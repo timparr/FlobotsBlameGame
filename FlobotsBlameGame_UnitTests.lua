@@ -51,7 +51,7 @@ local testCases = {
         end,
     },
     {
-        name = "a death of the player, alone or in the group, is announced once",
+        name = "only one of the player's unit tags counts for a death, and every other group member's does",
         run = function()
             local playerTags = this.IsAnnouncedUnit("player") and 1 or 0
             for i = 1, GetGroupSize() do
